@@ -16,6 +16,13 @@ game dir `%APPDATA%\Snapdrift`, your keybinds and settings copied from your norm
 Or import `dist\Snapdrift-26.3-1.0.0.mrpack` into Prism Launcher (use its ARM64 build) or the Modrinth App.
 Mods are referenced by Modrinth URL and hash, not re-bundled.
 
+- `install-pack.ps1` **deletes every `.jar` in `%APPDATA%\Snapdrift\mods`** before copying the pack in.
+- It installs the exact mod files pinned in the committed `dist\*.mrpack` (`-Latest` re-resolves `pack\mods.txt`
+  to the newest Modrinth builds; a mod with no release falls back to beta, then alpha, with a warning).
+- The snapdrift jar defaults to `..\snapdrift\build\libs\snapdrift-<version>.jar`, version read from its `gradle.properties`.
+- The mrpack cannot carry JVM arguments: set `-Xms4G -Xmx6G -XX:+UseG1GC` in the launcher yourself
+  (`install-pack.ps1` does this for the official launcher profile).
+
 ## Why this setup (Surface Laptop 7, 2026-11-25)
 
 The GPU has no native OpenGL driver: Minecraft's OpenGL runs through Microsoft's GL-on-D3D12 translation, and vanilla's
@@ -63,6 +70,7 @@ Lessons:
 | `copy-bench-world.ps1` | Copies the benchmark world + route start from A-vanilla to every profile (`-Reset` restores the pristine copy) |
 | `launch-direct.ps1` | Starts a profile without the launcher (launcher's ARM64 Java, offline), with optional autobench plan and per-session `-Options` |
 | `rd-sweep.ps1` | One fresh launch per render distance, warmup + N runs each |
+| `test-common.ps1` | Self-test of the shared helpers in `common.ps1` (touches only `%TEMP%`) |
 | `summarize-bench.ps1` | Median avg FPS / 1% low / p99 per setup, % vs vanilla; ignores runs with VSync on or capped FPS |
 
 ## Benchmarking by hand

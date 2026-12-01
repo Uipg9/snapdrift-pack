@@ -13,11 +13,13 @@
 param(
 	[string]$McVersion = "26.3",
 	[string]$LoaderVersion = "0.20.1",
-	[string]$SnapdriftJar = "$env:USERPROFILE\Desktop\mods\snapdrift\build\libs\snapdrift-1.0.0.jar",
+	# Default: ..\snapdrift\build\libs\snapdrift-<version in its gradle.properties>.jar
+	[string]$SnapdriftJar,
 	[string]$Root = "$env:APPDATA\.snapdrift",
 	[string]$Minecraft = "$env:APPDATA\.minecraft"
 )
 . (Join-Path $PSScriptRoot "common.ps1")
+if (-not $SnapdriftJar) { $SnapdriftJar = Get-SnapdriftJar }
 
 $core = @("sodium", "lithium", "ferrite-core", "immediatelyfast", "entityculling", "moreculling")
 $setups = [ordered]@{

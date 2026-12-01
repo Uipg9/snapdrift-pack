@@ -25,14 +25,18 @@ function ConvertTo-Mod($v, [string]$label) {
 			ForEach-Object { [pscustomobject]@{ Project = $_.project_id; VersionId = $_.version_id } }) }
 }
 
-# Latest release for the MC version on fabric (falls back to the newest beta/alpha when there is no release).
+# Latest release for the MC version on fabric (falls back to beta, then alpha, with a warning).
 function Resolve-Mod([string]$idOrSlug) {
 	if ($cache.ContainsKey($idOrSlug)) { return $cache[$idOrSlug] }
 	$q = "game_versions=" + [uri]::EscapeDataString("[`"$McVersion`"]") + "&loaders=" + [uri]::EscapeDataString('["fabric"]')
 	$versions = Invoke-RestMethod -Headers $ua "https://api.modrinth.com/v2/project/$idOrSlug/version?$q"
 	if (-not $versions) { throw "No $McVersion fabric build for '$idOrSlug'" }
 	$pick = ($versions | Where-Object version_type -eq "release" | Select-Object -First 1)
+	if (-not $pick) { $pick = ($versions | Where-Object version_type -eq "beta" | Select-Object -First 1) }
 	if (-not $pick) { $pick = $versions | Select-Object -First 1 }
+	if ($pick.version_type -ne "release") {
+		Write-Warning "$idOrSlug has no $McVersion release: using $($pick.version_type) $($pick.version_number)"
+	}
 	$cache[$idOrSlug] = ConvertTo-Mod $pick $idOrSlug
 	return $cache[$idOrSlug]
 }
@@ -80,12 +84,22 @@ function Get-ModFile($m) {
 
 # options.txt from a base file with some keys overridden (keeps keybinds and everything else).
 function Write-Options([string]$path, [string[]]$base, [hashtable]$overrides) {
-	$lines = foreach ($l in $base) {
+	Set-Content -Encoding UTF8 $path (Merge-Options $base $overrides)
+}
+
+# Lines of $base with keys replaced, missing keys appended. Always a list (a $null/one-line $base must not turn
+# += into string concatenation).
+function Merge-Options([string[]]$base, [hashtable]$overrides) {
+	$lines = [System.Collections.Generic.List[string]]::new()
+	foreach ($l in @($base)) {
+		if ($null -eq $l) { continue }
 		$k = $l.Split(":", 2)[0]
-		if ($overrides.ContainsKey($k)) { "${k}:$($overrides[$k])" } else { $l }
+		$lines.Add($(if ($overrides.ContainsKey($k)) { "${k}:$($overrides[$k])" } else { $l }))
 	}
-	foreach ($k in $overrides.Keys) { if (-not ($lines -match "^${k}:")) { $lines += "${k}:$($overrides[$k])" } }
-	Set-Content -Encoding UTF8 $path $lines
+	foreach ($k in $overrides.Keys) {
+		if (-not ($lines | Where-Object { $_.StartsWith("${k}:") })) { $lines.Add("${k}:$($overrides[$k])") }
+	}
+	return ,$lines
 }
 
 # Adds or replaces one launcher profile. The launcher must be closed (it rewrites the file on exit).
@@ -113,4 +127,31 @@ function Remove-LauncherProfiles([scriptblock]$where) {
 
 function Assert-LauncherClosed {
 	if (Get-Process -Name "Minecraft" -ErrorAction SilentlyContinue) { throw "Close the Minecraft launcher first." }
+}
+
+# Default snapdrift jar: build\libs\snapdrift-<version>.jar, version read from ..\snapdrift\gradle.properties.
+function Get-SnapdriftJar([string]$repo = (Join-Path $PSScriptRoot "..\..\snapdrift")) {
+	$props = Join-Path $repo "gradle.properties"
+	if (-not (Test-Path $props)) { throw "snapdrift repo not found at $repo (pass -SnapdriftJar)" }
+	$line = Get-Content $props | Where-Object { $_ -match '^\s*version\s*=' } | Select-Object -First 1
+	if (-not $line) { throw "No version= in $props" }
+	return Join-Path $repo ("build\libs\snapdrift-" + $line.Split("=", 2)[1].Trim() + ".jar")
+}
+
+# Mods pinned by the committed mrpack (dist\*.mrpack modrinth.index.json), or $null when there is none.
+function Get-PinnedMods([string]$distDir = (Join-Path $PSScriptRoot "..\dist")) {
+	$pack = Get-ChildItem $distDir -Filter "Snapdrift-$McVersion-*.mrpack" -ErrorAction SilentlyContinue |
+		Sort-Object Name | Select-Object -Last 1
+	if (-not $pack) { return $null }
+	Add-Type -AssemblyName System.IO.Compression.FileSystem
+	$zip = [System.IO.Compression.ZipFile]::OpenRead($pack.FullName)
+	try {
+		$entry = $zip.GetEntry("modrinth.index.json")
+		$reader = [System.IO.StreamReader]::new($entry.Open())
+		try { $index = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+	} finally { $zip.Dispose() }
+	return @($index.files | ForEach-Object {
+		$name = Split-Path -Leaf $_.path
+		[pscustomobject]@{ Slug = $name; Version = "(pinned by $($pack.Name))"; Url = $_.downloads[0]; FileName = $name
+			Sha1 = $_.hashes.sha1; Sha512 = $_.hashes.sha512; Size = $_.fileSize } })
 }

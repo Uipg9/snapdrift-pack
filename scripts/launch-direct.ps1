@@ -111,9 +111,12 @@ $optionsBackup = "$optionsFile.launch-direct"
 if (Test-Path $optionsFile) { Copy-Item -Force $optionsFile $optionsBackup }
 try {
 	if ($Options.Count -gt 0) {
-		$lines = @(if (Test-Path $optionsFile) { Get-Content $optionsFile })
-		$lines = foreach ($l in $lines) { $k = $l.Split(":", 2)[0]; if ($Options.ContainsKey($k)) { "${k}:$($Options[$k])" } else { $l } }
-		foreach ($k in $Options.Keys) { if (-not ($lines -match "^${k}:")) { $lines += "${k}:$($Options[$k])" } }
+		# A List, so a missing or one-line options.txt does not turn += into string concatenation.
+		$lines = [System.Collections.Generic.List[string]]::new()
+		foreach ($l in @(if (Test-Path $optionsFile) { Get-Content $optionsFile })) {
+			$k = $l.Split(":", 2)[0]; $lines.Add($(if ($Options.ContainsKey($k)) { "${k}:$($Options[$k])" } else { $l }))
+		}
+		foreach ($k in $Options.Keys) { if (-not ($lines | Where-Object { $_.StartsWith("${k}:") })) { $lines.Add("${k}:$($Options[$k])") } }
 		Set-Content -Encoding UTF8 $optionsFile $lines
 	}
 	$argFile = Join-Path $env:TEMP "snapdrift-launch-$Profile.args"
