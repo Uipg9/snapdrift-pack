@@ -1,7 +1,10 @@
 # Snapdrift pack
 
-Measured performance setup for Minecraft 26.3 (Fabric) on a Surface Laptop 7 (Snapdragon X Elite, Adreno X1-85).
+Measured performance setup for Minecraft 26.4.1 (Fabric) on a Surface Laptop 7 (Snapdragon X Elite, Adreno X1-85).
 Every mod in it earned its place in benchmarks on that laptop. The bench tool is the [snapdrift](https://github.com/Uipg9/snapdrift) mod.
+
+The benchmark numbers below were measured on Minecraft 26.3; they have not been re-run on 26.4.1 yet.
+The 26.3 pack is still in `dist\Snapdrift-26.3-1.0.0.mrpack` (`install-pack.ps1 -McVersion 26.3`).
 
 ## The pack
 
@@ -13,7 +16,7 @@ Every mod in it earned its place in benchmarks on that laptop. The bench tool is
 
 Install into the official launcher: close the launcher, then `.\scripts\install-pack.ps1` (profile **Snapdrift**,
 game dir `%APPDATA%\Snapdrift`, your keybinds and settings copied from your normal `options.txt`).
-Or import `dist\Snapdrift-26.3-1.0.0.mrpack` into Prism Launcher (use its ARM64 build) or the Modrinth App.
+Or import `dist\Snapdrift-26.4.1-1.1.0.mrpack` into Prism Launcher (use its ARM64 build) or the Modrinth App.
 Mods are referenced by Modrinth URL and hash, not re-bundled.
 
 - `install-pack.ps1` **deletes every `.jar` in `%APPDATA%\Snapdrift\mods`** before copying the pack in.

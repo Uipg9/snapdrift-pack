@@ -9,7 +9,7 @@
   -ResetOptions is given. The launcher must be closed.
 #>
 param(
-	[string]$McVersion = "26.3",
+	[string]$McVersion = "26.4.1",
 	[string]$LoaderVersion = "0.20.1",
 	# Default: ..\snapdrift\build\libs\snapdrift-<version in its gradle.properties>.jar
 	[string]$SnapdriftJar,

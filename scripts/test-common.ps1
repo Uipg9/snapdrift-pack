@@ -2,7 +2,7 @@
 .SYNOPSIS
   Pester-free checks for common.ps1 helpers that touch nothing outside %TEMP%. Exits 1 on failure.
 #>
-$McVersion = "26.3"; $LoaderVersion = "0.20.1"; $Minecraft = $env:TEMP; $Root = $env:TEMP
+$McVersion = "26.4.1"; $LoaderVersion = "0.20.1"; $Minecraft = $env:TEMP; $Root = $env:TEMP
 . (Join-Path $PSScriptRoot "common.ps1")
 $failures = 0
 function Assert-True([bool]$ok, [string]$what) {

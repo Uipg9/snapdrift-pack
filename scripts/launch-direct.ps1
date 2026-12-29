@@ -19,7 +19,7 @@ param(
 	[int]$Settle = 30,
 	[string]$Root = "$env:APPDATA\.snapdrift",
 	[string]$Minecraft = "$env:APPDATA\.minecraft",
-	[string]$VersionId = "fabric-loader-0.20.1-26.3",
+	[string]$VersionId = "fabric-loader-0.20.1-26.4.1",
 	[string]$Java = "$env:LOCALAPPDATA\Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local\runtime\java-runtime-epsilon\windows-arm64\java-runtime-epsilon\bin\java.exe",
 	[string]$PlayerName = "Player",
 	# options.txt keys to set for this session only, e.g. @{ renderDistance = "20" } (restored afterwards).

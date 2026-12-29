@@ -3,15 +3,15 @@
   Creates the Snapdrift benchmark profiles in the official Minecraft launcher.
 
   Each profile gets its own game directory under %APPDATA%\.snapdrift\<id> with:
-    - Fabric Loader for 26.3, Fabric API and the snapdrift bench mod
-    - the mods of that setup, resolved from Modrinth for 26.3/fabric (required dependencies included)
+    - Fabric Loader for 26.4.1, Fabric API and the snapdrift bench mod
+    - the mods of that setup, resolved from Modrinth for 26.4.1/fabric (required dependencies included)
     - a copy of your options.txt with identical benchmark settings (RD 12, sim 6, VSync off, unlimited FPS)
     - files from configs\<id>\ (e.g. mod configs), copied over the game dir
   Re-running is safe: mods folders are rebuilt, profiles are overwritten, other profiles are untouched.
   The launcher must be closed (it rewrites launcher_profiles.json on exit).
 #>
 param(
-	[string]$McVersion = "26.3",
+	[string]$McVersion = "26.4.1",
 	[string]$LoaderVersion = "0.20.1",
 	# Default: ..\snapdrift\build\libs\snapdrift-<version in its gradle.properties>.jar
 	[string]$SnapdriftJar,

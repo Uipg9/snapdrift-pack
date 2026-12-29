@@ -5,9 +5,9 @@
   The snapdrift jar and pack\options.txt go in overrides/. Import it in Prism Launcher or the Modrinth App.
 #>
 param(
-	[string]$McVersion = "26.3",
+	[string]$McVersion = "26.4.1",
 	[string]$LoaderVersion = "0.20.1",
-	[string]$PackVersion = "1.0.0",
+	[string]$PackVersion = "1.1.0",
 	# Default: ..\snapdrift\build\libs\snapdrift-<version in its gradle.properties>.jar
 	[string]$SnapdriftJar,
 	[string]$Root = "$env:APPDATA\.snapdrift",
